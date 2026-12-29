@@ -46,16 +46,11 @@ jobs:
           D=$(xcrun simctl get_app_container "$ID" $B data)/Documents
           mkdir -p "$D/demo"; cp tools/check/* "$D/demo/"
           xcrun simctl launch --terminate-running-process "$ID" $B -demo YES; sleep 12; shot ready
-          for m in fast best; do
-            rm -f "$D/log.txt" "$D"/out*.jpg
-            if [ $m = best ]; then find "$D/demo" -type f ! -name '1*' -delete; fi
-            xcrun simctl launch --terminate-running-process "$ID" $B -demo YES -run YES -mode $m
-            sleep 12; shot running-$m
-            for i in $(seq 200); do [ -f "$D/log.txt" ] && break; sleep 5; done
-            shot done-$m
-            cat "$D/log.txt"; cp "$D/log.txt" shots/$m.txt
-            for f in "$D"/out*.jpg; do cp "$f" "shots/$m-$(basename "$f")"; done
-          done
+          xcrun simctl privacy "$ID" grant photos-add $B
+          rm -f "$D/log.txt"
+          xcrun simctl launch --terminate-running-process "$ID" $B -demo YES -run YES -save YES
+          for i in $(seq 60); do [ -f "$D/log.txt" ] && break; sleep 5; done
+          shot saved; cat "$D/log.txt"; cp "$D/log.txt" shots/
           xcrun simctl launch --terminate-running-process "$ID" $B -demo YES -run YES -open YES; rm -f "$D/log.txt"
           for i in $(seq 60); do [ -f "$D/log.txt" ] && break; sleep 5; done
           sleep 5; shot compare

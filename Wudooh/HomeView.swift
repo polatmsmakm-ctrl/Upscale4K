@@ -74,9 +74,8 @@ struct HomeView: View {
         ScrollView {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 155), spacing: 12)], spacing: 12) {
                 ForEach(library.items) { item in
-                    Button { path.append(item.id) } label: { Card(item: item) }
+                    Button { if item.result != nil { path.append(item.id) } } label: { Card(item: item) }
                         .buttonStyle(.plain)
-                        .disabled(item.result == nil)
                         .contextMenu { menu(item) }
                 }
                 ForEach(0..<library.importing, id: \.self) { _ in
@@ -190,6 +189,10 @@ struct HomeView: View {
             if let url = item.result {
                 try? FileManager.default.copyItem(at: url, to: documents.appendingPathComponent("out\(i).jpg"))
             }
+        }
+        if args.bool(forKey: "save") {
+            await library.save(library.unsaved)
+            log += "saved \(library.items.filter(\.saved).count) alert \(library.alert ?? "none")\n"
         }
         if args.bool(forKey: "open"), let first = library.items.first(where: { $0.result != nil }) { path = [first.id] }
         try? log.write(to: documents.appendingPathComponent("log.txt"), atomically: true, encoding: .utf8)
