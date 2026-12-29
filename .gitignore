@@ -1,0 +1,7 @@
+*.xcodeproj
+Support/
+build/
+sim/
+Payload/
+*.ipa
+__pycache__/
